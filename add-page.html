@@ -3,65 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ajouter un mineur - Lunoxx Crypto</title>
+    <title>Ajouter un Mineur</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
-
     <header class="header-banner">
         <h1 class="header-title">Ajouter un mineur</h1>
     </header>
 
     <main>
-      <div class="white-rectangle form-container">
-        <h3 class="form-title">Infos mineur</h3>
-        
-        <div class="form-field">
-          <p class="form-label">puissance</p>
-          <select id="puissance-select" class="form-select">
-            <option value="1">1 TH</option>
-            <option value="2">2 TH</option>
-            <option value="4">4 TH</option>
-            <option value="8">8 TH</option>
-            <option value="16">16 TH</option>
-            <option value="32">32 TH</option>
-            <option value="48">48 TH</option>
-            <option value="64">64 TH</option>
-            <option value="96">96 TH</option>
-            <option value="128">128 TH</option>
-            <option value="192">192 TH</option>
-            <option value="256">256 TH</option>
-            <option value="384">384 TH</option>
-            <option value="512">512 TH</option>
-          </select>
-        </div>
+        <div class="white-rectangle form-container">
+            <h2 class="form-title">Calculer le revenu</h2>
+            <div class="form-field">
+                <label class="form-label" for="puissance-select">Puissance :</label>
+                <select id="puissance-select" class="form-select">
+                    <!-- Les options seront ajoutées par JavaScript -->
+                </select>
+            </div>
+            <div class="form-field">
+                <label class="form-label" for="efficacite-select">Efficacité :</label>
+                <select id="efficacite-select" class="form-select">
+                    <!-- Les options seront ajoutées par JavaScript -->
+                </select>
+            </div>
 
-        <div class="form-field">
-          <p class="form-label">Efficacité</p>
-          <select id="efficacite-select" class="form-select">
-            <option value="20">20 W</option>
-            <option value="15">15 W</option>
-          </select>
+            <button id="calculate-btn" class="calculate-button">Ajouter</button>
         </div>
-        
-        <button id="calculer-btn" class="calculate-button">Calculer</button>
-        
-      </div>
     </main>
     
-    <div id="popup-overlay" class="popup-overlay">
-        <div class="popup-content">
-            <div id="popup-resultats">
-                </div>
-            <button id="valider-btn" class="calculate-button">Valider</button>
-        </div>
-    </div>
-    
-    <script src="script.js"></script>
-    <script src="revenu.json"></script>
+    <script type="module">
+        // Import des librairies Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+        import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js";
 
+        // Votre configuration Firebase, placée ici pour qu'elle soit unique
+        const firebaseConfig = {
+          apiKey: "AIzaSyCrtZ27u-1qL7nSXMdF0Am2T5eerk2RJaU",
+          authDomain: "lunoxxcryptotracker.firebaseapp.com",
+          databaseURL: "https://lunoxxcryptotracker-default-rtdb.firebaseio.com",
+          projectId: "lunoxxcryptotracker",
+          storageBucket: "lunoxxcryptotracker.firebasestorage.app",
+          messagingSenderId: "150329751053",
+          appId: "1:150329751053:web:c75b88b3f7fb4a8b4ec744",
+          measurementId: "G-3P3CMF48ME"
+        };
+        
+        // Initialisation de Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const puissanceSelect = document.getElementById('puissance-select');
+            const efficaciteSelect = document.getElementById('efficacite-select');
+            const calculateBtn = document.getElementById('calculate-btn');
+
+            fetch('prix.json')
+                .then(response => response.json())
+                .then(data => {
+                    const uniquePuissances = [...new Set(data.map(item => item.puissance))];
+                    const uniqueEfficacites = [...new Set(data.map(item => item.efficacite))];
+
+                    puissanceSelect.innerHTML = uniquePuissances.map(p => `<option value="${p}">${p} TH</option>`).join('');
+                    efficaciteSelect.innerHTML = uniqueEfficacites.map(e => `<option value="${e}">${e} W</option>`).join('');
+                })
+                .catch(error => console.error("Erreur de chargement des données:", error));
+            
+            calculateBtn.addEventListener('click', () => {
+                const puissance = puissanceSelect.value;
+                const efficacite = efficaciteSelect.value;
+                
+                // On va chercher le revenu pour le mineur sélectionné
+                fetch('revenu.json')
+                    .then(response => response.json())
+                    .then(data => {
+                        const minerRevenu = data.find(item => item.puissance == puissance && item.efficacite == efficacite);
+                        if(minerRevenu) {
+                            // On ajoute le mineur à Firebase
+                            const newMiner = {
+                                puissance: puissance,
+                                efficacite: efficacite,
+                                revenuJour: minerRevenu.revenuJour,
+                                revenuMois: minerRevenu.revenuMois,
+                                revenuAnnee: minerRevenu.revenuAnnee,
+                                dateMiseEnService: new Date().toLocaleString()
+                            };
+
+                            const minersRef = ref(database, 'miners');
+                            push(minersRef, newMiner)
+                                .then(() => {
+                                    alert('Mineur ajouté avec succès !');
+                                    window.location.href = 'index.html';
+                                })
+                                .catch(error => {
+                                    console.error("Erreur lors de l'ajout : ", error);
+                                    alert("Erreur lors de l'ajout du mineur.");
+                                });
+                        }
+                    })
+                    .catch(error => console.error("Erreur de chargement du revenu:", error));
+            });
+        });
+    </script>
 </body>
 </html>

@@ -35,7 +35,8 @@
                     </tr>
                 </thead>
                 <tbody id="miners-list">
-                    </tbody>
+                    <!-- Les mineurs seront ajoutés ici par JavaScript -->
+                </tbody>
             </table>
         </div>
       </div>
@@ -54,6 +55,7 @@
 
       </div>
 
+      <!-- Nouveau rectangle pour le suivi et les suggestions -->
       <div class="white-rectangle suivi-suggerer-container">
           <div class="suivi-header">
               <h3 class="suivi-title">Suivi et Suggestions</h3>
@@ -61,7 +63,8 @@
           </div>
           <p>Solde actuel : <span id="solde-actuel">0 €</span></p>
           <div id="suggestion-box">
-              </div>
+              <!-- La suggestion s'affichera ici -->
+          </div>
           <div class="action-buttons">
               <button id="update-btn" class="calculate-button">Mettre à jour les revenus</button>
               <button id="reset-btn" class="calculate-button">Réinitialiser</button>
@@ -70,6 +73,7 @@
 
     </main>
 
+    <!-- Popup de confirmation de suppression -->
     <div id="delete-popup-overlay" class="popup-overlay">
         <div class="popup-content">
             <p>Voulez-vous vraiment supprimer ce mineur ?</p>
@@ -80,7 +84,27 @@
         </div>
     </div>
     
-    <script>
+    <script type="module">
+        // Import des librairies Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
+        import { getDatabase, ref, onValue, set, remove, get, push } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js";
+
+        // Votre configuration Firebase, placée ici pour qu'elle soit unique
+        const firebaseConfig = {
+          apiKey: "AIzaSyCrtZ27u-1qL7nSXMdF0Am2T5eerk2RJaU",
+          authDomain: "lunoxxcryptotracker.firebaseapp.com",
+          databaseURL: "https://lunoxxcryptotracker-default-rtdb.firebaseio.com",
+          projectId: "lunoxxcryptotracker",
+          storageBucket: "lunoxxcryptotracker.firebasestorage.app",
+          messagingSenderId: "150329751053",
+          appId: "1:150329751053:web:c75b88b3f7fb4a8b4ec744",
+          measurementId: "G-3P3CMF48ME"
+        };
+
+        // Initialisation de Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
         // Enregistrement du Service Worker
         if ('serviceWorker' in navigator) {
           window.addEventListener('load', () => {
@@ -99,7 +123,7 @@
             const deletePopupOverlay = document.getElementById('delete-popup-overlay');
             const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
             const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
-            let minerToDeleteIndex = null;
+            let minerToDeleteId = null; 
 
             const totalJour = document.getElementById('total-jour');
             const totalMois = document.getElementById('total-mois');
@@ -125,9 +149,58 @@
             updateDateTime();
             setInterval(updateDateTime, 1000);
 
-            function renderTableAndSummary() {
+            // Écoute les changements dans la base de données
+            const minersRef = ref(database, 'miners');
+            onValue(minersRef, (snapshot) => {
+                const miners = snapshot.val() || {};
+                renderTableAndSummary(miners);
+            });
+
+            const soldeRef = ref(database, 'solde');
+            const lastUpdateRef = ref(database, 'lastUpdate');
+
+            // Gère la mise à jour automatique du solde au chargement
+            get(lastUpdateRef).then(lastUpdateSnapshot => {
+                let lastUpdate = lastUpdateSnapshot.val();
+                let daysPassed = 0;
+
+                if (lastUpdate) {
+                    const lastUpdateDate = new Date(lastUpdate);
+                    const today = new Date();
+                    const timeDiff = today.getTime() - lastUpdateDate.getTime();
+                    daysPassed = Math.floor(timeDiff / (1000 * 3600 * 24));
+                }
+                
+                if (daysPassed > 0) {
+                    get(minersRef).then(minersSnapshot => {
+                        const miners = minersSnapshot.val() || {};
+                        let totalRevenuJour = 0;
+                        if (miners) {
+                            Object.values(miners).forEach(miner => {
+                                totalRevenuJour += miner.revenuJour;
+                            });
+                        }
+
+                        get(soldeRef).then(soldeSnapshot => {
+                            let solde = soldeSnapshot.val() || 0;
+                            let newSolde = solde + (totalRevenuJour * daysPassed);
+                            set(soldeRef, newSolde);
+                            set(lastUpdateRef, new Date().toISOString());
+                        });
+                    });
+                }
+            });
+
+            // Écoute les changements du solde pour mettre à jour l'affichage
+            onValue(soldeRef, (soldeSnapshot) => {
+                let solde = soldeSnapshot.val() || 0;
+                soldeActuelSpan.textContent = `${solde.toFixed(2)} €`;
+                updateSuggestion(solde);
+            });
+
+
+            function renderTableAndSummary(miners) {
                 minersList.innerHTML = '';
-                const storedMiners = localStorage.getItem('minersList');
                 let totalRevenuJour = 0;
                 let totalRevenuMois = 0;
                 let totalRevenuAnnee = 0;
@@ -136,9 +209,9 @@
                 const chartData = [];
                 const chartColors = [];
 
-                if (storedMiners) {
-                    const miners = JSON.parse(storedMiners);
-                    miners.forEach((miner, index) => {
+                if (miners) {
+                    Object.keys(miners).forEach((key, index) => {
+                        const miner = miners[key];
                         const newRow = document.createElement('tr');
                         newRow.innerHTML = `
                             <td data-label="Puissance">${miner.puissance} TH</td>
@@ -147,7 +220,7 @@
                             <td data-label="Revenu/mois">${miner.revenuMois.toFixed(2)} €</td>
                             <td data-label="Revenu/an">${miner.revenuAnnee.toFixed(2)} €</td>
                             <td data-label="Mis en service">${miner.dateMiseEnService}</td>
-                            <td data-label="Actions"><button class="delete-miner-btn" data-id="${index}">...</button></td>
+                            <td data-label="Actions"><button class="delete-miner-btn" data-id="${key}">...</button></td>
                         `;
                         minersList.appendChild(newRow);
 
@@ -220,35 +293,8 @@
                     });
                 }
             }
-
-            function updateSoldeAndSuggest() {
-                let solde = parseFloat(localStorage.getItem('solde')) || 0;
-                let lastUpdate = localStorage.getItem('lastUpdate');
-                let daysPassed = 0;
-
-                if (lastUpdate) {
-                    const lastUpdateDate = new Date(lastUpdate);
-                    const today = new Date();
-                    const timeDiff = today.getTime() - lastUpdateDate.getTime();
-                    daysPassed = Math.floor(timeDiff / (1000 * 3600 * 24));
-                }
-
-                localStorage.setItem('lastUpdate', new Date().toISOString());
-
-                let totalRevenuJour = 0;
-                const storedMiners = localStorage.getItem('minersList');
-                if (storedMiners) {
-                    const miners = JSON.parse(storedMiners);
-                    miners.forEach(miner => {
-                        totalRevenuJour += miner.revenuJour;
-                    });
-                }
-
-                const newRevenue = totalRevenuJour * daysPassed;
-                solde += newRevenue;
-                localStorage.setItem('solde', solde.toFixed(2));
-                soldeActuelSpan.textContent = `${solde.toFixed(2)} €`;
-
+            
+            function updateSuggestion(solde) {
                 fetch('prix.json')
                     .then(response => response.json())
                     .then(prices => {
@@ -272,7 +318,6 @@
                                         const revenuMiner = revenus.find(item => item.puissance === bestMiner.puissance && item.efficacite === bestMiner.efficacite);
                                         
                                         if (revenuMiner) {
-                                            const existingMiners = JSON.parse(localStorage.getItem('minersList')) || [];
                                             const newMiner = {
                                                 puissance: bestMiner.puissance,
                                                 efficacite: bestMiner.efficacite,
@@ -281,14 +326,13 @@
                                                 revenuAnnee: revenuMiner.revenuAnnee,
                                                 dateMiseEnService: new Date().toLocaleString()
                                             };
-                                            existingMiners.push(newMiner);
-                                            localStorage.setItem('minersList', JSON.stringify(existingMiners));
+                                            // Ajout dans la base de données
+                                            const minersRef = ref(database, 'miners');
+                                            push(minersRef, newMiner);
                                             
-                                            const newSolde = parseFloat(localStorage.getItem('solde')) - bestMiner.prix;
-                                            localStorage.setItem('solde', newSolde.toFixed(2));
-                                            
-                                            renderTableAndSummary();
-                                            updateSoldeAndSuggest();
+                                            // Mise à jour du solde
+                                            const newSolde = solde - bestMiner.prix;
+                                            set(soldeRef, newSolde.toFixed(2));
                                         } else {
                                             console.error("Aucune donnée de revenu trouvée pour le mineur suggéré.");
                                         }
@@ -303,18 +347,49 @@
                     .catch(error => console.error("Erreur de chargement des prix:", error));
             }
 
+            // Réinitialisation des données dans Firebase
             function resetData() {
-                localStorage.removeItem('solde');
-                localStorage.removeItem('lastUpdate');
-                renderTableAndSummary();
-                updateSoldeAndSuggest();
+                const minersRef = ref(database, 'miners');
+                
+                set(soldeRef, 0);
+                set(lastUpdateRef, new Date().toISOString());
+                set(minersRef, null);
             }
             
-            renderTableAndSummary();
-            updateSoldeAndSuggest();
-
             updateBtn.addEventListener('click', () => {
-                updateSoldeAndSuggest();
+                get(lastUpdateRef).then(lastUpdateSnapshot => {
+                    let lastUpdate = lastUpdateSnapshot.val();
+                    let daysPassed = 0;
+
+                    if (lastUpdate) {
+                        const lastUpdateDate = new Date(lastUpdate);
+                        const today = new Date();
+                        const timeDiff = today.getTime() - lastUpdateDate.getTime();
+                        daysPassed = Math.floor(timeDiff / (1000 * 3600 * 24));
+                    }
+                    
+                    if (daysPassed > 0) {
+                        get(minersRef).then(minersSnapshot => {
+                            const miners = minersSnapshot.val() || {};
+                            let totalRevenuJour = 0;
+                            if (miners) {
+                                Object.values(miners).forEach(miner => {
+                                    totalRevenuJour += miner.revenuJour;
+                                });
+                            }
+
+                            get(soldeRef).then(soldeSnapshot => {
+                                let solde = soldeSnapshot.val() || 0;
+                                let newSolde = solde + (totalRevenuJour * daysPassed);
+                                set(soldeRef, newSolde);
+                                set(lastUpdateRef, new Date().toISOString());
+                                alert("Revenus mis à jour !");
+                            });
+                        });
+                    } else {
+                        alert("Le solde est déjà à jour.");
+                    }
+                });
             });
 
             resetBtn.addEventListener('click', () => {
@@ -323,23 +398,26 @@
 
             minersList.addEventListener('click', (event) => {
                 if (event.target.classList.contains('delete-miner-btn')) {
-                    minerToDeleteIndex = event.target.dataset.id;
+                    minerToDeleteId = event.target.dataset.id;
                     deletePopupOverlay.classList.add('visible');
                 }
             });
 
             confirmDeleteBtn.addEventListener('click', () => {
-                const miners = JSON.parse(localStorage.getItem('minersList'));
-                miners.splice(minerToDeleteIndex, 1);
-                localStorage.setItem('minersList', JSON.stringify(miners));
-                deletePopupOverlay.classList.remove('visible');
-                renderTableAndSummary();
-                updateSoldeAndSuggest();
+                const minerRef = ref(database, `miners/${minerToDeleteId}`);
+                remove(minerRef)
+                    .then(() => {
+                        deletePopupOverlay.classList.remove('visible');
+                        minerToDeleteId = null;
+                    })
+                    .catch(error => {
+                        console.error("Erreur lors de la suppression : ", error);
+                    });
             });
 
             cancelDeleteBtn.addEventListener('click', () => {
                 deletePopupOverlay.classList.remove('visible');
-                minerToDeleteIndex = null;
+                minerToDeleteId = null;
             });
         });
     </script>
