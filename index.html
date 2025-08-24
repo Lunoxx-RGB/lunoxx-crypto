@@ -141,13 +141,13 @@
                     miners.forEach((miner, index) => {
                         const newRow = document.createElement('tr');
                         newRow.innerHTML = `
-                            <td>${miner.puissance} TH</td>
-                            <td>${miner.efficacite} W</td>
-                            <td>${miner.revenuJour.toFixed(2)} €</td>
-                            <td>${miner.revenuMois.toFixed(2)} €</td>
-                            <td>${miner.revenuAnnee.toFixed(2)} €</td>
-                            <td>${miner.dateMiseEnService}</td>
-                            <td><button class="delete-miner-btn" data-id="${index}">...</button></td>
+                            <td data-label="Puissance">${miner.puissance} TH</td>
+                            <td data-label="Efficacité">${miner.efficacite} W</td>
+                            <td data-label="Revenu/jour">${miner.revenuJour.toFixed(2)} €</td>
+                            <td data-label="Revenu/mois">${miner.revenuMois.toFixed(2)} €</td>
+                            <td data-label="Revenu/an">${miner.revenuAnnee.toFixed(2)} €</td>
+                            <td data-label="Mis en service">${miner.dateMiseEnService}</td>
+                            <td data-label="Actions"><button class="delete-miner-btn" data-id="${index}">...</button></td>
                         `;
                         minersList.appendChild(newRow);
 
