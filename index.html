@@ -35,8 +35,7 @@
                     </tr>
                 </thead>
                 <tbody id="miners-list">
-                    <!-- Les mineurs seront ajoutés ici par JavaScript -->
-                </tbody>
+                    </tbody>
             </table>
         </div>
       </div>
@@ -55,7 +54,6 @@
 
       </div>
 
-      <!-- Nouveau rectangle pour le suivi et les suggestions -->
       <div class="white-rectangle suivi-suggerer-container">
           <div class="suivi-header">
               <h3 class="suivi-title">Suivi et Suggestions</h3>
@@ -63,17 +61,16 @@
           </div>
           <p>Solde actuel : <span id="solde-actuel">0 €</span></p>
           <div id="suggestion-box">
-              <!-- La suggestion s'affichera ici -->
-          </div>
+              </div>
           <div class="action-buttons">
               <button id="update-btn" class="calculate-button">Mettre à jour les revenus</button>
               <button id="reset-btn" class="calculate-button">Réinitialiser</button>
+              <button id="subscribe-btn" class="calculate-button">Activer les notifications</button>
           </div>
       </div>
 
     </main>
 
-    <!-- Popup de confirmation de suppression -->
     <div id="delete-popup-overlay" class="popup-overlay">
         <div class="popup-content">
             <p>Voulez-vous vraiment supprimer ce mineur ?</p>
@@ -88,8 +85,9 @@
         // Import des librairies Firebase
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
         import { getDatabase, ref, onValue, set, remove, get, push } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js";
+        import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-messaging.js";
 
-        // Votre configuration Firebase, placée ici pour qu'elle soit unique
+        // Votre configuration Firebase
         const firebaseConfig = {
           apiKey: "AIzaSyCrtZ27u-1qL7nSXMdF0Am2T5eerk2RJaU",
           authDomain: "lunoxxcryptotracker.firebaseapp.com",
@@ -97,13 +95,14 @@
           projectId: "lunoxxcryptotracker",
           storageBucket: "lunoxxcryptotracker.firebasestorage.app",
           messagingSenderId: "150329751053",
-          appId: "1:150329751053:web:c75b88b3f7fb4a8b4ec744",
+          appId: "1:150329751053:web:c75b88c3f7fb4a8b4ec744",
           measurementId: "G-3P3CMF48ME"
         };
 
         // Initialisation de Firebase
         const app = initializeApp(firebaseConfig);
         const database = getDatabase(app);
+        const messaging = getMessaging(app);
 
         // Enregistrement du Service Worker
         if ('serviceWorker' in navigator) {
@@ -131,6 +130,7 @@
             const soldeActuelSpan = document.getElementById('solde-actuel');
             const updateBtn = document.getElementById('update-btn');
             const resetBtn = document.getElementById('reset-btn');
+            const subscribeBtn = document.getElementById('subscribe-btn');
             const suggestionBox = document.getElementById('suggestion-box');
             const datetimeSpan = document.getElementById('datetime');
             
@@ -191,11 +191,32 @@
                 }
             });
 
+            let previousSolde = 0;
             // Écoute les changements du solde pour mettre à jour l'affichage
             onValue(soldeRef, (soldeSnapshot) => {
                 let solde = soldeSnapshot.val() || 0;
                 soldeActuelSpan.textContent = `${solde.toFixed(2)} €`;
                 updateSuggestion(solde);
+                
+                // --- Logique pour la notification de nouveau mineur disponible ---
+                // On vérifie s'il y a un solde et s'il a augmenté
+                if (solde > previousSolde && solde >= 22) { // 22€ est le prix du mineur le moins cher
+                    fetch('prix.json')
+                        .then(response => response.json())
+                        .then(prices => {
+                            const affordableMiners = prices.filter(miner => miner.prix <= solde);
+                            // S'il y a des mineurs disponibles pour le nouveau solde
+                            if (affordableMiners.length > 0 && Notification.permission === 'granted') {
+                                const bestMiner = affordableMiners.reduce((prev, current) => (prev.prix > current.prix) ? prev : current);
+                                const title = "Nouveau mineur disponible !";
+                                const body = `Tu peux acheter un mineur de ${bestMiner.puissance} TH (${bestMiner.efficacite} W) pour ${bestMiner.prix.toFixed(2)} € !`;
+                                navigator.serviceWorker.ready.then(reg => {
+                                    reg.showNotification(title, { body: body, icon: '/icon-192.png' });
+                                });
+                            }
+                        });
+                }
+                previousSolde = solde;
             });
 
 
@@ -395,6 +416,47 @@
             resetBtn.addEventListener('click', () => {
                 resetData();
             });
+            
+            // --- NOUVEAU CODE POUR LES NOTIFICATIONS ---
+            subscribeBtn.addEventListener('click', () => {
+              requestPermission();
+            });
+
+            function requestPermission() {
+              if ('Notification' in window && Notification.permission !== 'granted') {
+                Notification.requestPermission().then((permission) => {
+                  if (permission === 'granted') {
+                    console.log('Permission de notification accordée.');
+                    getRegistrationToken();
+                  } else {
+                    console.log('Permission de notification refusée.');
+                  }
+                });
+              } else if (Notification.permission === 'granted') {
+                console.log('Permission de notification déjà accordée.');
+                getRegistrationToken();
+              }
+            }
+
+            function getRegistrationToken() {
+              getToken(messaging, { vapidKey: 'BG4N6hWvYnB99863t2pXn5qB5t4t-1n5f5L5T1T5F5V5F5E5F5T5S' })
+                .then((currentToken) => {
+                  if (currentToken) {
+                    console.log('Token d\'enregistrement:', currentToken);
+                    // Stocke le token dans la base de données pour l'utiliser plus tard
+                    const tokensRef = ref(database, 'fcmTokens/' + currentToken.replace('.', '_'));
+                    set(tokensRef, true);
+                    alert("Notifications activées !");
+                  } else {
+                    console.log('Aucun jeton d\'enregistrement de messagerie disponible. Demandez la permission de notification.');
+                  }
+                })
+                .catch((err) => {
+                  console.error('Erreur lors de la récupération du token:', err);
+                });
+            }
+            
+            // --- FIN DU NOUVEAU CODE POUR LES NOTIFICATIONS ---
 
             minersList.addEventListener('click', (event) => {
                 if (event.target.classList.contains('delete-miner-btn')) {
