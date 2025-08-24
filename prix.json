@@ -1,0 +1,142 @@
+[
+  {
+    "puissance": 1,
+    "efficacite": 20,
+    "prix": 22.47
+  },
+  {
+    "puissance": 1,
+    "efficacite": 15,
+    "prix": 27.47
+  },
+  {
+    "puissance": 2,
+    "efficacite": 20,
+    "prix": 43.29
+  },
+  {
+    "puissance": 2,
+    "efficacite": 15,
+    "prix": 54.95
+  },
+  {
+    "puissance": 4,
+    "efficacite": 20,
+    "prix": 85.76
+  },
+  {
+    "puissance": 4,
+    "efficacite": 15,
+    "prix": 108.24
+  },
+  {
+    "puissance": 8,
+    "efficacite": 20,
+    "prix": 170.70
+  },
+  {
+    "puissance": 8,
+    "efficacite": 15,
+    "prix": 212.33
+  },
+  {
+    "puissance": 16,
+    "efficacite": 20,
+    "prix": 333.07
+  },
+  {
+    "puissance": 16,
+    "efficacite": 15,
+    "prix": 423.85
+  },
+  {
+    "puissance": 32,
+    "efficacite": 20,
+    "prix": 657.83
+  },
+  {
+    "puissance": 32,
+    "efficacite": 15,
+    "prix": 836.86
+  },
+  {
+    "puissance": 48,
+    "efficacite": 20,
+    "prix": 983.41
+  },
+  {
+    "puissance": 48,
+    "efficacite": 15,
+    "prix": 1242.38
+  },
+  {
+    "puissance": 64,
+    "efficacite": 20,
+    "prix": 1298.18
+  },
+  {
+    "puissance": 64,
+    "efficacite": 15,
+    "prix": 1639.58
+  },
+  {
+    "puissance": 96,
+    "efficacite": 20,
+    "prix": 1927.70
+  },
+  {
+    "puissance": 96,
+    "efficacite": 15,
+    "prix": 2434.82
+  },
+  {
+    "puissance": 128,
+    "efficacite": 20,
+    "prix": 2544.73
+  },
+  {
+    "puissance": 128,
+    "efficacite": 15,
+    "prix": 3213.39
+  },
+  {
+    "puissance": 192,
+    "efficacite": 20,
+    "prix": 3778.80
+  },
+  {
+    "puissance": 192,
+    "efficacite": 15,
+    "prix": 4772.21
+  },
+  {
+    "puissance": 256,
+    "efficacite": 20,
+    "prix": 4988.72
+  },
+  {
+    "puissance": 256,
+    "efficacite": 15,
+    "prix": 6299.39
+  },
+  {
+    "puissance": 384,
+    "efficacite": 20,
+    "prix": 7408.55
+  },
+  {
+    "puissance": 384,
+    "efficacite": 15,
+    "prix": 9354.58
+  },
+  {
+    "puissance": 512,
+    "efficacite": 20,
+    "prix": 9779.26
+  },
+  {
+    "puissance": 512,
+    "efficacite": 15,
+    "prix": 12348.14
+  }
+]

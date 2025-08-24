@@ -1,0 +1,198 @@
+[
+  {
+    "puissance": 1,
+    "efficacite": 20,
+    "revenuJour": 0.03,
+    "revenuMois": 0.92,
+    "revenuAnnee": 11.22
+  },
+  {
+    "puissance": 1,
+    "efficacite": 15,
+    "revenuJour": 0.03,
+    "revenuMois": 1.06,
+    "revenuAnnee": 12.90
+  },
+  {
+    "puissance": 2,
+    "efficacite": 20,
+    "revenuJour": 0.06,
+    "revenuMois": 1.84,
+    "revenuAnnee": 22.44
+  },
+  {
+    "puissance": 2,
+    "efficacite": 15,
+    "revenuJour": 0.07,
+    "revenuMois": 2.12,
+    "revenuAnnee": 25.80
+  },
+  {
+    "puissance": 4,
+    "efficacite": 20,
+    "revenuJour": 0.12,
+    "revenuMois": 3.69,
+    "revenuAnnee": 44.89
+  },
+  {
+    "puissance": 4,
+    "efficacite": 15,
+    "revenuJour": 0.14,
+    "revenuMois": 4.24,
+    "revenuAnnee": 51.61
+  },
+  {
+    "puissance": 8,
+    "efficacite": 20,
+    "revenuJour": 0.24,
+    "revenuMois": 7.40,
+    "revenuAnnee": 90.08
+  },
+  {
+    "puissance": 8,
+    "efficacite": 15,
+    "revenuJour": 0.28,
+    "revenuMois": 8.50,
+    "revenuAnnee": 103.46
+  },
+  {
+    "puissance": 16,
+    "efficacite": 20,
+    "revenuJour": 0.49,
+    "revenuMois": 14.85,
+    "revenuAnnee": 180.73
+  },
+  {
+    "puissance": 16,
+    "efficacite": 15,
+    "revenuJour": 0.56,
+    "revenuMois": 17.04,
+    "revenuAnnee": 207.40
+  },
+  {
+    "puissance": 32,
+    "efficacite": 20,
+    "revenuJour": 0.99,
+    "revenuMois": 29.71,
+    "revenuAnnee": 361.47
+  },
+  {
+    "puissance": 32,
+    "efficacite": 15,
+    "revenuJour": 1.13,
+    "revenuMois": 34.09,
+    "revenuAnnee": 414.80
+  },
+  {
+    "puissance": 48,
+    "efficacite": 20,
+    "revenuJour": 1.48,
+    "revenuMois": 44.56,
+    "revenuAnnee": 542.21
+  },
+  {
+    "puissance": 48,
+    "efficacite": 15,
+    "revenuJour": 1.70,
+    "revenuMois": 51.14,
+    "revenuAnnee": 622.21
+  },
+  {
+    "puissance": 64,
+    "efficacite": 20,
+    "revenuJour": 1.98,
+    "revenuMois": 59.61,
+    "revenuAnnee": 725.26
+  },
+  {
+    "puissance": 64,
+    "efficacite": 15,
+    "revenuJour": 2.27,
+    "revenuMois": 68.34,
+    "revenuAnnee": 831.50
+  },
+  {
+    "puissance": 96,
+    "efficacite": 20,
+    "revenuJour": 2.97,
+    "revenuMois": 89.41,
+    "revenuAnnee": 1087.89
+  },
+  {
+    "puissance": 96,
+    "efficacite": 15,
+    "revenuJour": 3.41,
+    "revenuMois": 102.51,
+    "revenuAnnee": 1247.25
+  },
+  {
+    "puissance": 128,
+    "efficacite": 20,
+    "revenuJour": 3.98,
+    "revenuMois": 119.59,
+    "revenuAnnee": 1455.13
+  },
+  {
+    "puissance": 128,
+    "efficacite": 15,
+    "revenuJour": 4.56,
+    "revenuMois": 136.99,
+    "revenuAnnee": 1666.77
+  },
+  {
+    "puissance": 192,
+    "efficacite": 20,
+    "revenuJour": 5.97,
+    "revenuMois": 179.39,
+    "revenuAnnee": 2182.69
+  },
+  {
+    "puissance": 192,
+    "efficacite": 15,
+    "revenuJour": 6.84,
+    "revenuMois": 205.49,
+    "revenuAnnee": 2500.16
+  },
+  {
+    "puissance": 256,
+    "efficacite": 20,
+    "revenuJour": 7.99,
+    "revenuMois": 239.95,
+    "revenuAnnee": 2919.48
+  },
+  {
+    "puissance": 256,
+    "efficacite": 15,
+    "revenuJour": 9.15,
+    "revenuMois": 274.61,
+    "revenuAnnee": 3341.08
+  },
+  {
+    "puissance": 384,
+    "efficacite": 20,
+    "revenuJour": 11.99,
+    "revenuMois": 359.93,
+    "revenuAnnee": 4379.29
+  },
+  {
+    "puissance": 384,
+    "efficacite": 15,
+    "revenuJour": 13.73,
+    "revenuMois": 411.91,
+    "revenuAnnee": 5011.63
+  },
+  {
+    "puissance": 512,
+    "efficacite": 20,
+    "revenuJour": 16.04,
+    "revenuMois": 481.43,
+    "revenuAnnee": 5857.42
+  },
+  {
+    "puissance": 512,
+    "efficacite": 15,
+    "revenuJour": 18.34,
+    "revenuMois": 550.45,
+    "revenuAnnee": 6697.26
+  }
+]

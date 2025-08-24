@@ -1,0 +1,409 @@
+/* ======================== */
+/* Styles généraux de la page */
+/* ======================== */
+html, body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #121212;
+    color: #e0e0e0;
+}
+
+/* --- Bannière d'en-tête --- */
+.header-banner {
+    background-color: #8A2BE2;
+    color: #ffffff;
+    text-align: center;
+    padding: 2.5rem 0;
+    width: 100%;
+    border-top-left-radius: 25px;
+    border-top-right-radius: 25px;
+    overflow: hidden; 
+}
+
+.header-title {
+    font-size: 3rem;
+    margin: 0;
+    padding: 0;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+main {
+  padding: 2rem;
+}
+
+/* --- Conteneur principal (rectangle blanc) --- */
+.white-rectangle {
+  background-color: #ffffff;
+  border: 1px solid #000000;
+  border-radius: 10px;
+  min-height: 600px;
+  position: relative;
+}
+
+
+/* =========================== */
+/* Styles de la page d'accueil */
+/* =========================== */
+.add-button {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  background-color: #8A2BE2;
+  color: #ffffff;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.add-button:hover {
+  background-color: #7224bf;
+}
+
+
+/* ======================== */
+/* Styles de la page d'ajout */
+/* ======================== */
+.form-container {
+  width: 90%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+
+.form-title {
+  color: #8A2BE2;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  text-align: center;
+  font-size: 1.5rem;
+}
+
+.form-field {
+    display: flex;
+    align-items: center;
+    margin-top: 2rem;
+    gap: 1rem;
+}
+
+.form-label {
+    color: #000000;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+    font-size: 1.25rem;
+}
+
+.form-select {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.25rem;
+    padding: 0.5rem;
+    border-radius: 5px;
+    border: 1px solid #8A2BE2;
+    background-color: #8A2BE2;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.form-select:hover {
+    background-color: #7224bf;
+}
+
+.form-select option {
+    background-color: #8A2BE2;
+    color: #ffffff;
+}
+
+/* --- Boutons sur la page d'ajout --- */
+.calculate-button {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #8A2BE2;
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: 2rem;
+    width: 100%;
+}
+
+.calculate-button:hover {
+    background-color: #7224bf;
+}
+
+
+/* ==================== */
+/* Styles de la pop-up */
+/* ==================== */
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.popup-content {
+    background-color: #ffffff;
+    color: #000000;
+    padding: 2rem;
+    border-radius: 10px;
+    text-align: center;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+}
+
+.popup-overlay.visible {
+    visibility: visible;
+    opacity: 1;
+}
+
+.popup-overlay.visible .popup-content {
+    transform: scale(1);
+}
+
+.popup-buttons {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 1rem;
+}
+
+.popup-buttons .calculate-button {
+    width: 45%;
+}
+
+/* --- Styles du tableau --- */
+.miners-table-container {
+    padding: 2rem;
+    margin-top: 5rem;
+}
+
+.miners-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 2rem;
+}
+
+.miners-table th, .miners-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: left;
+    color: #000000;
+}
+
+.miners-table th {
+    background-color: #f2f2f2;
+    font-weight: bold;
+}
+
+.miners-table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* Style de l'icône de suppression */
+.delete-miner-btn {
+    background-color: #8A2BE2;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.delete-miner-btn:hover {
+    background-color: #7224bf;
+}
+
+
+/* --- Nouveau rectangle pour le résumé financier --- */
+.financial-summary {
+    text-align: center;
+    padding: 2rem;
+    color: #000000;
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.summary-title {
+    color: #8A2BE2;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.financial-summary p {
+    font-size: 1.2rem;
+    margin: 0.5rem 0;
+}
+
+.financial-summary span {
+    font-weight: 700;
+    color: #8A2BE2;
+}
+
+.chart-title {
+    color: #000000;
+    font-weight: bold;
+    margin-top: 2rem;
+    text-align: center;
+}
+
+/* Styles pour les graphiques */
+#doughnut-chart, #bar-chart {
+    width: 100% !important;
+    max-width: 400px;
+    height: auto !important;
+    margin: 1rem auto;
+}
+
+/* --- Nouveau rectangle pour le suivi et les suggestions --- */
+.suivi-suggerer-container {
+    padding: 2rem;
+    color: #000000;
+    margin-top: 2rem;
+}
+
+.suivi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.suivi-title {
+    color: #8A2BE2;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.datetime-display {
+    font-size: 0.8rem;
+    color: #888888;
+}
+
+#solde-actuel {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #8A2BE2;
+}
+
+#suggestion-box {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border: 2px dashed #8A2BE2;
+    border-radius: 8px;
+    background-color: #f2f2f2;
+    text-align: center;
+}
+
+#suggestion-box p {
+    margin: 0;
+    color: #333;
+}
+
+#suggestion-box .calculate-button {
+    margin-top: 1rem;
+    width: auto;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.action-buttons .calculate-button {
+    width: auto;
+}
+
+/* ======================== */
+/* Styles pour mobile (iPhone) */
+/* ======================== */
+@media (max-width: 600px) {
+    body {
+        padding: 0;
+    }
+
+    .header-banner {
+        border-radius: 0;
+    }
+
+    .header-title {
+        font-size: 2rem;
+        padding: 1rem 0;
+    }
+
+    main {
+        padding: 1rem;
+    }
+
+    .white-rectangle {
+        padding: 1rem;
+        margin-top: 1rem;
+        min-height: auto;
+    }
+    
+    .add-button {
+        position: static;
+        display: block;
+        margin-bottom: 1rem;
+    }
+
+    /* Adapter le tableau */
+    .miners-table-container {
+        overflow-x: auto;
+    }
+    
+    .miners-table {
+        min-width: 600px;
+    }
+
+    /* Mettre les résumés et suggestions en colonne */
+    .financial-summary, .suivi-suggerer-container {
+        padding: 1rem;
+    }
+
+    .suivi-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0.5rem;
+    }
+
+    .datetime-display {
+        display: block;
+        margin-top: 0.5rem;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}

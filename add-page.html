@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter un mineur - Lunoxx Crypto</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="header-banner">
+        <h1 class="header-title">Ajouter un mineur</h1>
+    </header>
+
+    <main>
+      <div class="white-rectangle form-container">
+        <h3 class="form-title">Infos mineur</h3>
+        
+        <div class="form-field">
+          <p class="form-label">puissance</p>
+          <select id="puissance-select" class="form-select">
+            <option value="1">1 TH</option>
+            <option value="2">2 TH</option>
+            <option value="4">4 TH</option>
+            <option value="8">8 TH</option>
+            <option value="16">16 TH</option>
+            <option value="32">32 TH</option>
+            <option value="48">48 TH</option>
+            <option value="64">64 TH</option>
+            <option value="96">96 TH</option>
+            <option value="128">128 TH</option>
+            <option value="192">192 TH</option>
+            <option value="256">256 TH</option>
+            <option value="384">384 TH</option>
+            <option value="512">512 TH</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <p class="form-label">Efficacité</p>
+          <select id="efficacite-select" class="form-select">
+            <option value="20">20 W</option>
+            <option value="15">15 W</option>
+          </select>
+        </div>
+        
+        <button id="calculer-btn" class="calculate-button">Calculer</button>
+        
+      </div>
+    </main>
+    
+    <div id="popup-overlay" class="popup-overlay">
+        <div class="popup-content">
+            <div id="popup-resultats">
+                </div>
+            <button id="valider-btn" class="calculate-button">Valider</button>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+    <script src="revenu.json"></script>
+
+</body>
+</html>

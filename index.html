@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lunoxx Crypto</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header class="header-banner">
+        <h1 class="header-title">Lunoxx Crypto</h1>
+    </header>
+
+    <main>
+      <div class="white-rectangle">
+        <a href="add-page.html" class="add-button">Ajouter</a>
+        
+        <div class="miners-table-container">
+            <table class="miners-table">
+                <thead>
+                    <tr>
+                        <th>Puissance</th>
+                        <th>Efficacité</th>
+                        <th>Revenu/jour</th>
+                        <th>Revenu/mois</th>
+                        <th>Revenu/an</th>
+                        <th>Date de mise en service</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="miners-list">
+                    </tbody>
+            </table>
+        </div>
+      </div>
+
+      <div class="white-rectangle financial-summary">
+        <h3 class="summary-title">Résumé Financier Total</h3>
+        <p>Revenu total par jour : <span id="total-jour">0 €</span></p>
+        <p>Revenu total par mois : <span id="total-mois">0 €</span></p>
+        <p>Revenu total par an : <span id="total-annee">0 €</span></p>
+
+        <h3 class="chart-title">Répartition des revenus</h3>
+        <canvas id="doughnut-chart"></canvas>
+        
+        <h3 class="chart-title">Revenu par mois</h3>
+        <canvas id="bar-chart"></canvas>
+
+      </div>
+
+      <div class="white-rectangle suivi-suggerer-container">
+          <div class="suivi-header">
+              <h3 class="suivi-title">Suivi et Suggestions</h3>
+              <span id="datetime" class="datetime-display"></span>
+          </div>
+          <p>Solde actuel : <span id="solde-actuel">0 €</span></p>
+          <div id="suggestion-box">
+              </div>
+          <div class="action-buttons">
+              <button id="update-btn" class="calculate-button">Mettre à jour les revenus</button>
+              <button id="reset-btn" class="calculate-button">Réinitialiser</button>
+          </div>
+      </div>
+
+    </main>
+
+    <div id="delete-popup-overlay" class="popup-overlay">
+        <div class="popup-content">
+            <p>Voulez-vous vraiment supprimer ce mineur ?</p>
+            <div class="popup-buttons">
+                <button id="confirm-delete-btn" class="calculate-button">Oui</button>
+                <button id="cancel-delete-btn" class="calculate-button">Non</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Enregistrement du Service Worker
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js')
+              .then(registration => {
+                console.log('Service Worker enregistré avec succès:', registration);
+              })
+              .catch(error => {
+                console.log('Échec de l\'enregistrement du Service Worker:', error);
+              });
+          });
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const minersList = document.getElementById('miners-list');
+            const deletePopupOverlay = document.getElementById('delete-popup-overlay');
+            const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+            const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+            let minerToDeleteIndex = null;
+
+            const totalJour = document.getElementById('total-jour');
+            const totalMois = document.getElementById('total-mois');
+            const totalAnnee = document.getElementById('total-annee');
+            const soldeActuelSpan = document.getElementById('solde-actuel');
+            const updateBtn = document.getElementById('update-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const suggestionBox = document.getElementById('suggestion-box');
+            const datetimeSpan = document.getElementById('datetime');
+            
+            const doughnutCtx = document.getElementById('doughnut-chart').getContext('2d');
+            const barCtx = document.getElementById('bar-chart').getContext('2d');
+            
+            let doughnutChart, barChart;
+
+            function updateDateTime() {
+                const now = new Date();
+                const formattedDate = now.toLocaleDateString('fr-FR');
+                const formattedTime = now.toLocaleTimeString('fr-FR');
+                datetimeSpan.textContent = `${formattedDate} ${formattedTime}`;
+            }
+
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+
+            function renderTableAndSummary() {
+                minersList.innerHTML = '';
+                const storedMiners = localStorage.getItem('minersList');
+                let totalRevenuJour = 0;
+                let totalRevenuMois = 0;
+                let totalRevenuAnnee = 0;
+
+                const chartLabels = [];
+                const chartData = [];
+                const chartColors = [];
+
+                if (storedMiners) {
+                    const miners = JSON.parse(storedMiners);
+                    miners.forEach((miner, index) => {
+                        const newRow = document.createElement('tr');
+                        newRow.innerHTML = `
+                            <td>${miner.puissance} TH</td>
+                            <td>${miner.efficacite} W</td>
+                            <td>${miner.revenuJour.toFixed(2)} €</td>
+                            <td>${miner.revenuMois.toFixed(2)} €</td>
+                            <td>${miner.revenuAnnee.toFixed(2)} €</td>
+                            <td>${miner.dateMiseEnService}</td>
+                            <td><button class="delete-miner-btn" data-id="${index}">...</button></td>
+                        `;
+                        minersList.appendChild(newRow);
+
+                        totalRevenuJour += miner.revenuJour;
+                        totalRevenuMois += miner.revenuMois;
+                        totalRevenuAnnee += miner.revenuAnnee;
+
+                        chartLabels.push(`Mineur ${index + 1}`);
+                        chartData.push(miner.revenuMois);
+                        chartColors.push(`hsl(${Math.random() * 360}, 70%, 50%)`);
+                    });
+                }
+                
+                totalJour.textContent = `${totalRevenuJour.toFixed(2)} €`;
+                totalMois.textContent = `${totalRevenuMois.toFixed(2)} €`;
+                totalAnnee.textContent = `${totalRevenuAnnee.toFixed(2)} €`;
+                
+                if (doughnutChart) doughnutChart.destroy();
+                if (barChart) barChart.destroy();
+
+                if (chartData.length > 0) {
+                    doughnutChart = new Chart(doughnutCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: chartLabels,
+                            datasets: [{
+                                data: chartData,
+                                backgroundColor: chartColors,
+                                hoverOffset: 4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                    labels: { color: 'black' }
+                                }
+                            }
+                        }
+                    });
+
+                    barChart = new Chart(barCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: chartLabels,
+                            datasets: [{
+                                label: 'Revenu par mois (€)',
+                                data: chartData,
+                                backgroundColor: chartColors,
+                                borderColor: chartColors.map(color => color.replace('70%', '50%')),
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: { color: 'black' }
+                                },
+                                x: {
+                                    ticks: { color: 'black' }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+                }
+            }
+
+            function updateSoldeAndSuggest() {
+                let solde = parseFloat(localStorage.getItem('solde')) || 0;
+                let lastUpdate = localStorage.getItem('lastUpdate');
+                let daysPassed = 0;
+
+                if (lastUpdate) {
+                    const lastUpdateDate = new Date(lastUpdate);
+                    const today = new Date();
+                    const timeDiff = today.getTime() - lastUpdateDate.getTime();
+                    daysPassed = Math.floor(timeDiff / (1000 * 3600 * 24));
+                }
+
+                localStorage.setItem('lastUpdate', new Date().toISOString());
+
+                let totalRevenuJour = 0;
+                const storedMiners = localStorage.getItem('minersList');
+                if (storedMiners) {
+                    const miners = JSON.parse(storedMiners);
+                    miners.forEach(miner => {
+                        totalRevenuJour += miner.revenuJour;
+                    });
+                }
+
+                const newRevenue = totalRevenuJour * daysPassed;
+                solde += newRevenue;
+                localStorage.setItem('solde', solde.toFixed(2));
+                soldeActuelSpan.textContent = `${solde.toFixed(2)} €`;
+
+                fetch('prix.json')
+                    .then(response => response.json())
+                    .then(prices => {
+                        const affordableMiners = prices.filter(miner => miner.prix <= solde);
+                        suggestionBox.innerHTML = '';
+
+                        if (affordableMiners.length > 0) {
+                            const bestMiner = affordableMiners.reduce((prev, current) => (prev.prix > current.prix) ? prev : current);
+                            const suggestionText = document.createElement('p');
+                            suggestionText.innerHTML = `Tu peux acheter un mineur de **${bestMiner.puissance} TH** (${bestMiner.efficacite} W) pour **${bestMiner.prix.toFixed(2)} €** !`;
+                            suggestionBox.appendChild(suggestionText);
+                            
+                            const buyButton = document.createElement('button');
+                            buyButton.classList.add('calculate-button');
+                            buyButton.textContent = "Acheter ce mineur";
+                            
+                            buyButton.addEventListener('click', () => {
+                                fetch('revenu.json')
+                                    .then(response => response.json())
+                                    .then(revenus => {
+                                        const revenuMiner = revenus.find(item => item.puissance === bestMiner.puissance && item.efficacite === bestMiner.efficacite);
+                                        
+                                        if (revenuMiner) {
+                                            const existingMiners = JSON.parse(localStorage.getItem('minersList')) || [];
+                                            const newMiner = {
+                                                puissance: bestMiner.puissance,
+                                                efficacite: bestMiner.efficacite,
+                                                revenuJour: revenuMiner.revenuJour, 
+                                                revenuMois: revenuMiner.revenuMois,
+                                                revenuAnnee: revenuMiner.revenuAnnee,
+                                                dateMiseEnService: new Date().toLocaleString()
+                                            };
+                                            existingMiners.push(newMiner);
+                                            localStorage.setItem('minersList', JSON.stringify(existingMiners));
+                                            
+                                            const newSolde = parseFloat(localStorage.getItem('solde')) - bestMiner.prix;
+                                            localStorage.setItem('solde', newSolde.toFixed(2));
+                                            
+                                            renderTableAndSummary();
+                                            updateSoldeAndSuggest();
+                                        } else {
+                                            console.error("Aucune donnée de revenu trouvée pour le mineur suggéré.");
+                                        }
+                                    });
+                            });
+
+                            suggestionBox.appendChild(buyButton);
+                        } else {
+                            suggestionBox.innerHTML = `<p>Tu n'as pas encore assez d'argent pour acheter un nouveau mineur.</p>`;
+                        }
+                    })
+                    .catch(error => console.error("Erreur de chargement des prix:", error));
+            }
+
+            function resetData() {
+                localStorage.removeItem('solde');
+                localStorage.removeItem('lastUpdate');
+                renderTableAndSummary();
+                updateSoldeAndSuggest();
+            }
+            
+            renderTableAndSummary();
+            updateSoldeAndSuggest();
+
+            updateBtn.addEventListener('click', () => {
+                updateSoldeAndSuggest();
+            });
+
+            resetBtn.addEventListener('click', () => {
+                resetData();
+            });
+
+            minersList.addEventListener('click', (event) => {
+                if (event.target.classList.contains('delete-miner-btn')) {
+                    minerToDeleteIndex = event.target.dataset.id;
+                    deletePopupOverlay.classList.add('visible');
+                }
+            });
+
+            confirmDeleteBtn.addEventListener('click', () => {
+                const miners = JSON.parse(localStorage.getItem('minersList'));
+                miners.splice(minerToDeleteIndex, 1);
+                localStorage.setItem('minersList', JSON.stringify(miners));
+                deletePopupOverlay.classList.remove('visible');
+                renderTableAndSummary();
+                updateSoldeAndSuggest();
+            });
+
+            cancelDeleteBtn.addEventListener('click', () => {
+                deletePopupOverlay.classList.remove('visible');
+                minerToDeleteIndex = null;
+            });
+        });
+    </script>
+</body>
+</html>
